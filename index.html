@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AgriNova Dashboard</title>
+
+  <!-- FontAwesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Firebase SDK v8 Compat -->
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+
+  <style>
+      /* Reset */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #5B2DFA, #7C5CFF, #9A78FF);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    /* Container */
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      padding: 25px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(8px);
+    }
+
+/* Top bar container */
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 5px;
+}
+
+.logo {
+  height: 50px;        /* control size */
+  width: auto;         /* keep aspect ratio */
+  object-fit: contain;
+  margin-top: 6px;     /* pushes logo downward */
+  padding: 2px;        /* small breathing space */
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .logo {
+    height: 40px;
+    margin-top: 4px;
+  }
+}
+
+@media (max-width: 480px) {
+  .logo {
+    height: 32px;
+    margin-top: 3px;
+  }
+}
+
+
+/* Profile circle */
+.profile {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: white;   /* theme color */
+  color: #6a5acd;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: 600;
+  font-size: 18px;
+  cursor: pointer;
+  flex-shrink: 0;        /* don’t shrink on small screens */
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .logo {
+    height: 40px;
+  }
+  .profile {
+    width: 35px;
+    height: 35px;
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .logo {
+    height: 32px;
+  }
+  .profile {
+    width: 30px;
+    height: 30px;
+    font-size: 14px;
+  }
+}
+
+
+    .profile:hover {
+      transform: rotate(15deg) scale(1.1);
+    }
+
+    /* Greeting */
+    h2 {
+      font-size: 26px;
+      margin-bottom: 6px;
+    }
+
+    p {
+      font-size: 14px;
+      opacity: 0.9;
+      margin-bottom: 20px;
+    }
+
+    .wave {
+      display: inline-block;
+      transform-origin: 70% 70%;
+      animation: wave 1.5s infinite;
+    }
+
+    @keyframes wave {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      10% {
+        transform: rotate(14deg);
+      }
+
+      20% {
+        transform: rotate(-8deg);
+      }
+
+      30% {
+        transform: rotate(14deg);
+      }
+
+      40% {
+        transform: rotate(-4deg);
+      }
+
+      50% {
+        transform: rotate(10deg);
+      }
+
+      60% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(0deg);
+      }
+    }
+
+    /* Layout */
+    .main-content {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 30px;
+    }
+
+/* Task Card */
+    .task-card {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 15px;
+      padding: 14px 20px;
+      margin: 10px auto;
+      max-width: 600px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+      backdrop-filter: blur(8px);
+    }
+
+    .task-card h3 {
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+
+    .task-card p {
+      font-size: 14px;
+      line-height: 1.8;
+      color: #f0f0f0;
+    }
+
+    /* Dashboard Review */
+    .review-title {
+      font-size: 20px;
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
+
+    .review-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 20px;
+    }
+
+    .review-box {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 15px;
+      padding: 18px;
+      text-align: center;
+      transition: 0.3s;
+    }
+
+    .review-box:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: scale(1.05);
+    }
+
+    .review-box h3 {
+      font-size: 18px;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+
+    .review-box p {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      display: flex;
+      justify-content: space-around;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 14px;
+      border-radius: 18px;
+      margin-top: 50px;
+      max-width: 800px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .bottom-nav a {
+      color: white;
+      text-decoration: none;
+    }
+
+    .bottom-nav i {
+      font-size: 22px;
+      opacity: 0.8;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .bottom-nav i:hover {
+      opacity: 1;
+      transform: scale(1.2);
+      color: #FFD34E;
+    }
+
+    /* Responsive Tweaks */
+    @media(min-width: 768px) {
+      .main-content {
+        grid-template-columns: 1fr 2fr;
+      }
+
+      h2 {
+        font-size: 28px;
+      }
+
+      .task-card h3 {
+        font-size: 20px;
+      }
+
+      .review-box h3 {
+        font-size: 20px;
+      }
+    }
+
+    @media(min-width: 1024px) {
+      h2 {
+        font-size: 30px;
+      }
+    }
+
+    /* Controls Section */
+    .control-section {
+      margin-top: 40px;
+      text-align: center;
+    }
+
+.control-section h3 {
+  font-size: 30px;
+  font-weight: 700;
+  margin-bottom: 35px;
+  color: white;
+  letter-spacing: 0.7px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+}
+
+@media (max-width: 768px) {
+  .control-section h3 {
+    font-size: 24px;   
+    margin-bottom: 25px;
+  }
+}
+
+@media (max-width: 480px) {
+  .control-section h3 {
+    font-size: 24px;   
+    margin-bottom: 20px;
+    gap: 10px;       
+  }
+}
+
+
+    .control-icon {
+      font-size: 32px;
+      animation: spinIcon 4s linear infinite;
+    }
+
+    @keyframes spinIcon {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+/* Buttons */
+.control-btn {
+  background: rgba(255, 255, 255, 0.15);
+  border: none;
+  padding: 20px 60px; /* Balanced button size */
+  border-radius: 20px;
+  color: white;
+  font-weight: 600;
+  font-size: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.35s ease;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Ripple Glow Animation */
+.control-btn::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 220%;
+  height: 220%;
+  background: radial-gradient(circle, rgba(255,255,255,0.35) 20%, transparent 70%);
+  transform: scale(0);
+  transition: transform 0.5s ease;
+  border-radius: 50%;
+}
+
+.control-btn:hover::before {
+  transform: scale(1);
+}
+
+.control-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: translateY(-6px) scale(1.07);
+  color: #FFD34E;
+}
+
+.control-btn i {
+  font-size: 22px;
+}
+/* For larger screens: show buttons side by side */
+@media (min-width: 768px) {
+  .control-grid {
+    flex-direction: row;
+    justify-content: center;
+  }
+}
+
+/* Input Glass Box */
+
+.input-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;  
+  gap: 6px;
+  width: 100%;
+  margin-top: 40px;     
+}
+
+.input-card label {
+  font-size: 20px;
+  font-weight: 600;
+  color: white;
+  text-align: center;
+  margin-top: 15px;
+  margin-bottom: 14px;
+}
+
+.input-card input {
+  width: 90%;            
+  max-width: 300px;      
+  min-width: 150px;      
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  outline: none;
+  font-size: 14px;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+/* Mobile optimization */
+@media (max-width: 480px) {
+  .input-card {
+    margin-top: 15px; 
+  }
+  .input-card input {
+    width: 95%;          
+    max-width: none;     
+    font-size: 13px;
+  }
+}
+
+/* Control Buttons Section */
+
+.control-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);   /* always 2 side by side */
+  gap: 12px;
+  width: 100%;
+  max-width: 800px;
+  margin: 20px auto 0;
+}
+
+/* Equal button styles */
+.control-btn {
+  width: 100%;
+  height: 80px;   /* slightly smaller for mobile */
+  background: rgba(255, 255, 255, 0.15);
+  border: none;
+  border-radius: 18px;
+  color: #fff;
+  font-weight: 600;
+  font-size: 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;   /* spacing between icon and text */
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.25);
+  transition: all 0.3s ease;
+}
+
+.control-btn i {
+  font-size: 18px;
+}
+
+/* Hover effect */
+.control-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: translateY(-3px) scale(1.02);
+  color: #FFD34E;
+}
+
+/* Optional: on very small screens, reduce size a bit more */
+@media (max-width: 400px) {
+  .control-btn {
+    height: 70px;
+    font-size: 14px;
+  }
+
+  .control-btn i {
+    font-size: 16px;
+  }
+}
+
+</style>
+
+</head>
+
+<body>
+  <div class="container">
+    <!-- Top -->
+    <div class="top-bar">
+      <img src="logo.png" alt="AgriNova Logo" class="logo">
+      <div class="profile">S</div>
+    </div>
+
+    <!-- Greeting -->
+    <h2>Hello There! <span class="wave">👋</span></h2>
+    <p></p>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <div class="task-card">
+        <h3>Welcome</h3>
+        <p>"AgriNova empowers farmers with smart, sustainable agriculture monitoring."</p>
+      </div>
+
+      <!-- Dashboard Values -->
+      <div class="review-section">
+        <div class="review-title">Dashboard</div>
+        <div class="review-grid">
+          <div class="review-box">
+            <h3>Soil Moisture</h3>
+            <p id="moistureValue">--</p>
+          </div>
+          <div class="review-box">
+            <h3>Temperature</h3>
+            <p id="tempValue">32°C</p>
+          </div>
+          <div class="review-box">
+            <h3>Plant Needs</h3>
+            <p id="npkValue">50-30-20</p>
+          </div>
+          <div class="review-box">
+            <h3>Water Level</h3>
+            <p id="waterLevel">--</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input-style live display -->
+    <div class="input-card">
+      <label for="tankHeightInput">Tank Height:</label>
+      <input type="number" id="tankHeightInput" placeholder="Loading..." readonly>
+    </div>
+
+    <!-- Controls Section -->
+    <div class="control-section">
+      <h3><span class="control-icon">⚙</span> Water Management</h3>
+      <div class="control-grid">
+        <button id="drainBtn" class="control-btn"><i class="fas fa-arrow-down"></i> Drain Water</button>
+        <button id="distributeBtn" class="control-btn"><i class="fas fa-tint"></i> Distribute Water</button>
+      </div>
+
+      <div id="pumpStatus" style="margin-top: 10px;">
+        <div id="pump1Status" class="pump-status"></div>
+        <div id="pump2Status" class="pump-status"></div>
+      </div>
+
+      <div id="tempMessage" class="temp-message" style="display:none;"></div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <div class="bottom-nav">
+      <a href="#"><i class="fa-solid fa-house"></i></a>
+      <a href="weather.html"><i class="fa-solid fa-cloud-sun"></i></a>
+      <a href="ags.html"><i class="fa-solid fa-chart-line"></i></a>
+      <a href="#"><i class="fa-solid fa-gear"></i></a>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    const firebaseConfig = {
+      apiKey: "AIzaSyCII_qpWN7Xj0-qEYtIIQNzDmDoObywHoI",
+      authDomain: "ledblink-f184b.firebaseapp.com",
+      databaseURL: "https://ledblink-f184b-default-rtdb.asia-southeast1.firebasedatabase.app/",
+      projectId: "ledblink-f184b",
+      storageBucket: "ledblink-f184b.appspot.com",
+      messagingSenderId: "830272383259",
+      appId: "1:830272383259:android:182017adc731aa69994bbe"
+    };
+
+    const $ = id => document.getElementById(id);
+    let messageTimeout = null;
+
+    function showTemporaryMessage(msg, options = {}) {
+      const tempBox = $("tempMessage");
+      if (!tempBox) return;
+      tempBox.innerText = msg;
+      tempBox.style.display = "block";
+      tempBox.style.background = options.background || "#b00020";
+      tempBox.style.color = options.color || "white";
+      if (messageTimeout) clearTimeout(messageTimeout);
+      messageTimeout = setTimeout(() => {
+        tempBox.style.display = "none";
+      }, options.duration || 3000);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      const database = firebase.database();
+
+      let pump1State = false;
+      let pump2State = false;
+
+      function updateStatusUI() {
+        if ($("pump1Status")) {
+          $("pump1Status").innerText = pump1State ? "🚰 Drain Water is ON" : "";
+          $("pump1Status").style.background = pump1State ? "#2a7a3b" : "transparent";
+          $("pump1Status").style.color = pump1State ? "white" : "#000";
+        }
+        if ($("pump2Status")) {
+          $("pump2Status").innerText = pump2State ? "💧 Distribute Water is ON" : "";
+          $("pump2Status").style.background = pump2State ? "#2a7a3b" : "transparent";
+          $("pump2Status").style.color = pump2State ? "white" : "#000";
+        }
+      }
+
+      database.ref("controls/pump1").on("value", snap => {
+        pump1State = !!snap.val();
+        updateStatusUI();
+      });
+      database.ref("controls/pump2").on("value", snap => {
+        pump2State = !!snap.val();
+        updateStatusUI();
+      });
+
+      function togglePump1() {
+        pump1State = !pump1State;
+        database.ref("controls/pump1").set(pump1State)
+          .then(() => {
+            updateStatusUI();
+            if (!pump1State) showTemporaryMessage("🚰 Drain Water is OFF", { background: "#b00020" });
+          })
+          .catch(err => console.error("Failed to update pump1:", err));
+      }
+
+      function togglePump2() {
+        pump2State = !pump2State;
+        database.ref("controls/pump2").set(pump2State)
+          .then(() => {
+            updateStatusUI();
+            if (!pump2State) showTemporaryMessage("💧 Distribute Water is OFF", { background: "#b00020" });
+          })
+          .catch(err => console.error("Failed to update pump2:", err));
+      }
+
+      if ($("drainBtn")) $("drainBtn").addEventListener("click", togglePump1);
+      if ($("distributeBtn")) $("distributeBtn").addEventListener("click", togglePump2);
+
+      database.ref("sensors/tankHeight").on("value", (snapshot) => {
+        const tankHeight = snapshot.val();
+        const el = $("tankHeightInput");
+        if (el) el.value = tankHeight !== null && tankHeight !== undefined ? tankHeight : "";
+      });
+      database.ref("sensors/moisture").on("value", snapshot => {
+        if (!snapshot.exists()) return;
+        const moisture = snapshot.val();
+        if ($("moistureValue")) $("moistureValue").innerText = moisture + "%";
+        if (typeof moisture === "number" && (moisture < 10 || moisture > 40)) {
+          showMessage(`⚠ Soil moisture not optimal: ${moisture}%`);
+        }
+      });
+
+      database.ref("sensors/waterLevel").on("value", snapshot => {
+        if (!snapshot.exists()) return;
+        const level = snapshot.val();
+        if ($("waterLevel")) $("waterLevel").innerText = level;
+      });
+
+      console.log("AgroNova JS ready ✅");
+    });
+  })();
+  </script>
+</body>
+</html>
